@@ -81,8 +81,8 @@ define root view entity /EACM/C_ZPRIM_VIEW
       @Semantics.largeObject: {
         mimeType: 'MimeType',
         fileName: 'FileName',
-//        contentDispositionPreference: #ATTACHMENT
-        contentDispositionPreference: #INLINE
+        contentDispositionPreference: #ATTACHMENT
+//        contentDispositionPreference: #INLINE
       }
       Attachment,
       /* Associations */

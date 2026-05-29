@@ -9,16 +9,16 @@ authorization master ( global )
 {
   create ( authorization : global );
   update;
-  delete;
+//  delete;
   field ( readonly ) Bukrs, Gjahr, Zidfs;
   association _IVA { create; }
   association _Positions { create; }
   association _Enasarco { create; }
 
-  action onDownload result [1] $self;
+//  action onDownload result [1] $self;
   action onSendMail result [1] $self;
-  action onDelete result [1] $self;
-  action onPosting result [1] $self;
+//  action onDelete result [1] $self;
+//  action onPosting result [1] $self;
 
   mapping for /eacm/zprim
     {

@@ -15,7 +15,7 @@ define root view entity /EACM/I_ZPRIM_VIEW
       waerk           as Waerk,
       @Semantics.amount.currencyCode : 'Waerk'
       //      ztotfs     as Ztotfs,
-      ztotfs - zimrac as Ztotfs,
+      cast(ztotfs - zimrac as /eacm/ztotfs) as Ztotfs,
       @Semantics.amount.currencyCode : 'Waerk'
       zimprv          as Zimprv,
       @Semantics.amount.currencyCode : 'Waerk'

@@ -16,14 +16,14 @@ CLASS /eacm/cl_zprim_form DEFINITION
   PRIVATE SECTION.
     CLASS-METHODS get_pdf
       IMPORTING
-        iv_bukrs        TYPE /eacm/zprim-bukrs
-        iv_gjahr        TYPE /eacm/zprim-gjahr
-        iv_zidfs        TYPE /eacm/zprim-zidfs
+                iv_bukrs      TYPE /eacm/zprim-bukrs
+                iv_gjahr      TYPE /eacm/zprim-gjahr
+                iv_zidfs      TYPE /eacm/zprim-zidfs
       RETURNING VALUE(rv_pdf) TYPE xstring
       RAISING
-        cx_fp_fdp_error
-        cx_fp_form_reader
-        cx_fp_ads_util.
+                cx_fp_fdp_error
+                cx_fp_form_reader
+                cx_fp_ads_util.
 ENDCLASS.
 
 
@@ -79,7 +79,14 @@ CLASS /eacm/cl_zprim_form IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    DATA(lv_file_name) = |{ iv_bukrs }_{ iv_gjahr }_{ iv_zidfs }_output.pdf|.
+*    DATA(lv_file_name) = |{ iv_bukrs }_{ iv_gjahr }_{ iv_zidfs }_output.pdf|.
+    SELECT SINGLE FROM /eacm/zprim
+    FIELDS zcdaz, zamcf
+    WHERE bukrs = @iv_bukrs
+    AND gjahr = @iv_gjahr
+    AND zidfs = @iv_zidfs
+    INTO @DATA(ls_zprim).
+    DATA(lv_file_name) = |{ ls_zprim-zcdaz }_{ ls_zprim-zamcf }_{ iv_zidfs }.pdf|.
 
     UPDATE /eacm/zprim
       SET file_name  = @lv_file_name,

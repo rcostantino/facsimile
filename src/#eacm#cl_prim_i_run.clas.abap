@@ -50,7 +50,7 @@ CLASS /EACM/CL_PRIM_I_RUN IMPLEMENTATION.
     WHERE created_by = @lv_crdby
     AND action <> 'GO'.
     IF sy-subrc <> 0 AND lr_uuid[] IS INITIAL.
-*      cl_fac->generate( ).
+      cl_fac->generate( ).
     ENDIF.
 
     cl_fac->delete_action( i_user = lv_crdby ).
