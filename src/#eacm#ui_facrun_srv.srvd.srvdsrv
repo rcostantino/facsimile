@@ -1,0 +1,7 @@
+@EndUserText.label: 'SD Generazione facsimile'
+define service /EACM/UI_FACRUN_SRV {
+  expose /EACM/PRIM_C_RUN;
+  expose /EACM/FACPOS_C_RUN;
+  expose /EACM/PRFAC_C_RUN;
+  expose /EACM/FACIVA_C_RUN;
+}
