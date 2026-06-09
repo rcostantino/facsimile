@@ -9,6 +9,14 @@ CLASS /eacm/facjob DEFINITION
 
   PROTECTED SECTION.
   PRIVATE SECTION.
+
+    METHODS generate_and_store_run
+      IMPORTING
+        i_uid TYPE /eacm/prim_run-run_uuid
+      RAISING
+        cx_fp_fdp_error
+        cx_fp_form_reader
+        cx_fp_ads_util.
 ENDCLASS.
 
 
@@ -38,6 +46,79 @@ CLASS /eacm/facjob IMPLEMENTATION.
           CONTINUE.
       ENDTRY.
     ENDLOOP.
+
+**********************************************************************
+* Facsimili generati
+    "Come se impostassi un lock sul record
+    UPDATE /eacm/prim_run
+    SET file_name = 'xxGENxx'
+    WHERE file_name = @space.
+
+    SELECT FROM /eacm/prim_run
+    FIELDS run_uuid
+    WHERE file_name = 'xxGENxx'
+    INTO TABLE  @DATA(lt_zprim_run).
+
+    LOOP AT lt_zprim_run INTO DATA(ls_zprim_run).
+      TRY.
+          generate_and_store_run( ls_zprim_run-run_uuid ).
+        CATCH cx_fp_fdp_error cx_fp_form_reader cx_fp_ads_util.
+          "handle exception
+          CONTINUE.
+      ENDTRY.
+    ENDLOOP.
+
+  ENDMETHOD.
+
+  METHOD generate_and_store_run.
+
+    DATA(lo_fdp_api) = cl_fp_fdp_services=>get_instance(
+      iv_max_depth          = 1
+      iv_service_definition = '/EACM/UI_FACRUN_SRV'
+    ).
+
+    DATA(lt_keys) = lo_fdp_api->get_keys( ).
+
+    lt_keys[ name = 'RUNUUID' ]-value = i_uid.
+
+    DATA(lv_data) = lo_fdp_api->read_to_xml_v2(
+      it_select = lt_keys
+    ).
+
+    DATA(lo_reader) = cl_fp_form_reader=>create_form_reader(
+      '/EACM/FR_ZPRIM_RUN'
+    ).
+
+    DATA(ls_layout) = lo_reader->get_layout( ).
+    DATA rv_pdf TYPE xstring.
+    cl_fp_ads_util=>render_pdf(
+      EXPORTING
+        iv_xml_data   = lv_data
+        iv_xdp_layout = ls_layout
+        iv_locale     = 'en_US'
+      IMPORTING
+        ev_pdf        = rv_pdf
+    ).
+
+    DATA(lv_pdf) = rv_pdf.
+
+    IF lv_pdf IS INITIAL.
+      RETURN.
+    ENDIF.
+
+*    DATA(lv_file_name) = |{ iv_bukrs }_{ iv_gjahr }_{ iv_zidfs }_output.pdf|.
+    SELECT SINGLE FROM /eacm/prim_run
+    FIELDS zcdaz, zamcf
+    WHERE run_uuid = @i_uid
+    INTO @DATA(ls_zprim).
+    DATA(lv_file_name) = |{ ls_zprim-zcdaz }_{ ls_zprim-zamcf }.pdf|.
+
+    UPDATE /eacm/prim_run
+      SET file_name  = @lv_file_name,
+          mime_type  = 'application/pdf',
+          attachment = @lv_pdf
+      WHERE Run_Uuid = @i_uid.
+
   ENDMETHOD.
 
 ENDCLASS.

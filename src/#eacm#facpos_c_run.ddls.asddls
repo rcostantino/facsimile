@@ -21,5 +21,7 @@ as projection on /EACM/FACPOS_I_RUN
     Waerk,
     Zdesc,
     /* Associations */
+    @ObjectModel.sort.enabled: false
+    @ObjectModel.filter.enabled: false
     _Root: redirected to parent /EACM/PRIM_C_RUN
 }

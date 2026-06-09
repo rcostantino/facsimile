@@ -10,6 +10,7 @@ CLASS lhc_PRIM_I_RUN DEFINITION INHERITING FROM cl_abap_behavior_handler.
     CLASS-DATA gt_zprim_run TYPE STANDARD TABLE OF /eacm/prim_run.
     CLASS-DATA gt_delete_run TYPE STANDARD TABLE OF /eacm/prim_run.
     CLASS-DATA gv_action TYPE /eacm/prim_run-run_status.
+    CLASS-DATA gt_generate_ranges  TYPE if_rap_query_filter=>tt_name_range_pairs.
 
   PRIVATE SECTION.
 
@@ -56,7 +57,7 @@ CLASS lhc_PRIM_I_RUN DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS onSave FOR MODIFY
       IMPORTING keys FOR ACTION /eacm/prim_i_run~onSave RESULT result.
     METHODS onGenerate FOR MODIFY
-      IMPORTING keys FOR ACTION /EACM/PRIM_I_RUN~onGenerate.
+      IMPORTING keys FOR ACTION /eacm/prim_i_run~onGenerate.
 
     METHODS verificaIntervallo IMPORTING i_competenza        TYPE /eacm/zprim-zamcf
                                RETURNING VALUE(r_successful) TYPE abap_bool.
@@ -155,49 +156,49 @@ CLASS lhc_PRIM_I_RUN IMPLEMENTATION.
 *      Ztotfs    = ztotfs
 *    ).
 
-  DATA lt_db TYPE STANDARD TABLE OF /eacm/prim_run.
+    DATA lt_db TYPE STANDARD TABLE OF /eacm/prim_run.
 
-  LOOP AT keys INTO DATA(ls_key).
+    LOOP AT keys INTO DATA(ls_key).
 
-    READ TABLE gt_zprim_run INTO DATA(ls_zprim_run)
-      WITH KEY run_uuid = ls_key-RunUuid.
-
-    IF sy-subrc = 0.
-      APPEND ls_zprim_run TO lt_db.
-    ELSE.
-      SELECT SINGLE *
-        FROM /eacm/prim_run
-        WHERE run_uuid = @ls_key-RunUuid
-        INTO @DATA(ls_db).
+      READ TABLE gt_zprim_run INTO DATA(ls_zprim_run)
+        WITH KEY run_uuid = ls_key-RunUuid.
 
       IF sy-subrc = 0.
-        APPEND ls_db TO lt_db.
+        APPEND ls_zprim_run TO lt_db.
+      ELSE.
+        SELECT SINGLE *
+          FROM /eacm/prim_run
+          WHERE run_uuid = @ls_key-RunUuid
+          INTO @DATA(ls_db).
+
+        IF sy-subrc = 0.
+          APPEND ls_db TO lt_db.
+        ENDIF.
       ENDIF.
-    ENDIF.
 
-  ENDLOOP.
+    ENDLOOP.
 
-  result = CORRESPONDING #( lt_db MAPPING
-    RunUuid   = run_uuid
-    RunStatus = run_status
-    CreatedBy = created_by
-    Vkorg     = vkorg
-    Vtweg     = vtweg
-    Zclpr     = zclpr
-    Bukrs     = bukrs
-    Gjahr     = gjahr
-    Zidfs     = zidfs
-    Lifnr     = lifnr
-    Zcdaz     = zcdaz
-    Zamcf     = zamcf
-    Bldat     = bldat
-    Waerk     = waerk
-    Zimprv    = zimprv
-    Zimena    = zimena
-    Zimrac    = zimrac
-    Zimiva    = zimiva
-    Ztotfs    = ztotfs
-  ).
+    result = CORRESPONDING #( lt_db MAPPING
+      RunUuid   = run_uuid
+      RunStatus = run_status
+      CreatedBy = created_by
+      Vkorg     = vkorg
+      Vtweg     = vtweg
+      Zclpr     = zclpr
+      Bukrs     = bukrs
+      Gjahr     = gjahr
+      Zidfs     = zidfs
+      Lifnr     = lifnr
+      Zcdaz     = zcdaz
+      Zamcf     = zamcf
+      Bldat     = bldat
+      Waerk     = waerk
+      Zimprv    = zimprv
+      Zimena    = zimena
+      Zimrac    = zimrac
+      Zimiva    = zimiva
+      Ztotfs    = ztotfs
+    ).
 
   ENDMETHOD.
 
@@ -379,11 +380,114 @@ CLASS lhc_PRIM_I_RUN IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD onGenerate.
-*    DATA cl_fac TYPE REF TO /eacm/cl_facsimile.
-*    IF cl_fac IS NOT BOUND.
-*      CREATE OBJECT cl_fac EXPORTING i_ranges = lt_ranges.
-*    ENDIF.
-*    cl_fac->generate( ).
+
+
+    DATA(lv_error) = abap_false.
+
+    LOOP AT keys ASSIGNING FIELD-SYMBOL(<ls_key>).
+
+      CLEAR lhc_prim_i_run=>gt_generate_ranges.
+
+      DATA(ls_param) = <ls_key>-%param.
+
+      IF <ls_key>-%param-Zamcf IS INITIAL.
+
+        lv_error = abap_true.
+
+        APPEND VALUE #(
+          %cid        = <ls_key>-%cid
+          %fail-cause = if_abap_behv=>cause-unspecific
+        ) TO failed-/eacm/prim_i_run.
+
+        APPEND VALUE #(
+          %cid                    = <ls_key>-%cid
+          %msg                    = new_message_with_text(
+                                      severity = if_abap_behv_message=>severity-error
+                                      text     = 'La competenza facsimile è obbligatoria' )
+          %op-%action-onGenerate  = if_abap_behv=>mk-on
+          %element-Zamcf          = if_abap_behv=>mk-on
+        ) TO reported-/eacm/prim_i_run.
+      ELSE.
+        APPEND VALUE #(
+          name = 'ZAMCF'
+          range = VALUE #( ( sign = 'I' option = 'EQ' low = ls_param-Zamcf ) )
+        ) TO lhc_prim_i_run=>gt_generate_ranges.
+      ENDIF.
+
+      IF <ls_key>-%param-Bldat IS INITIAL.
+
+        lv_error = abap_true.
+
+        APPEND VALUE #(
+          %cid        = <ls_key>-%cid
+          %fail-cause = if_abap_behv=>cause-unspecific
+        ) TO failed-/eacm/prim_i_run.
+
+        APPEND VALUE #(
+          %cid                    = <ls_key>-%cid
+          %msg                    = new_message_with_text(
+                                      severity = if_abap_behv_message=>severity-error
+                                      text     = 'La data documento è obbligatoria' )
+          %op-%action-onGenerate  = if_abap_behv=>mk-on
+          %element-Bldat          = if_abap_behv=>mk-on
+        ) TO reported-/eacm/prim_i_run.
+      ELSE.
+        APPEND VALUE #(
+          name = 'BLDAT'
+          range = VALUE #( ( sign = 'I' option = 'EQ' low = ls_param-Bldat ) )
+        ) TO lhc_prim_i_run=>gt_generate_ranges.
+      ENDIF.
+
+      IF ls_param-Bukrs IS NOT INITIAL.
+        APPEND VALUE #(
+        name = 'BUKRS'
+        range = VALUE #( ( sign = 'I' option = 'EQ' low = ls_param-Bukrs ) )
+      ) TO lhc_prim_i_run=>gt_generate_ranges.
+      ENDIF.
+
+      IF ls_param-Zclpr IS NOT INITIAL.
+        APPEND VALUE #(
+        name = 'ZCLPR'
+        range = VALUE #( ( sign = 'I' option = 'EQ' low = ls_param-Zclpr ) )
+      ) TO lhc_prim_i_run=>gt_generate_ranges.
+      ENDIF.
+
+      IF ls_param-Vkorg IS NOT INITIAL.
+        APPEND VALUE #(
+        name = 'VKORG'
+        range = VALUE #( ( sign = 'I' option = 'EQ' low = ls_param-Vkorg ) )
+      ) TO lhc_prim_i_run=>gt_generate_ranges.
+      ENDIF.
+
+      IF ls_param-Vtweg IS NOT INITIAL.
+        APPEND VALUE #(
+        name = 'VTWEG'
+        range = VALUE #( ( sign = 'I' option = 'EQ' low = ls_param-Vtweg ) )
+      ) TO lhc_prim_i_run=>gt_generate_ranges.
+      ENDIF.
+
+      IF ls_param-Zcdaz IS NOT INITIAL.
+        APPEND VALUE #(
+        name = 'ZCDAZ'
+        range = VALUE #( ( sign = 'I' option = 'EQ' low = ls_param-Zcdaz ) )
+      ) TO lhc_prim_i_run=>gt_generate_ranges.
+      ENDIF.
+
+*      IF ls_param- IS NOT INITIAL.
+*        APPEND VALUE #(
+*        name = 'WAERK'
+*        range = VALUE #( ( sign = 'I' option = 'EQ' low = ls_param-Zclpr ) )
+*      ) TO lhc_prim_i_run=>gt_generate_ranges.
+*      ENDIF.
+
+    ENDLOOP.
+
+    IF lv_error = abap_true.
+      RETURN.
+    ENDIF.
+
+    lhc_prim_i_run=>gv_action = 'GENERATE'.
+
   ENDMETHOD.
 
 ENDCLASS.
@@ -528,21 +632,28 @@ CLASS lsc_PRIM_I_RUN IMPLEMENTATION.
     IF lhc_PRIM_I_RUN=>gv_action IS NOT INITIAL.
 
       CASE lhc_PRIM_I_RUN=>gv_action.
+        WHEN 'GENERATE'.
+          DATA(lo_facsimile) = NEW /eacm/cl_facsimile(
+            i_ranges = lhc_prim_i_run=>gt_generate_ranges
+          ).
+
+          lo_facsimile->generate( ).
         WHEN 'SAVE'.
           LOOP AT lhc_PRIM_I_RUN=>gt_zprim_run INTO DATA(ls_update).
             UPDATE /eacm/prim_run
               SET run_status = @ls_update-run_status,
                   zidfs      = @ls_update-zidfs
-              WHERE run_uuid = @ls_update-run_uuid.
-
-            "ZPRIM
-            SELECT * FROM /eacm/prim_run
-            WHERE run_uuid = @ls_update-run_uuid
-            INTO TABLE @DATA(lt_prim_run).
-            DATA lt_zprim TYPE STANDARD TABLE OF /eacm/zprim.
-            lt_zprim = CORRESPONDING #( lt_prim_run ).
-            INSERT /eacm/zprim FROM TABLE @lt_zprim.
-
+              WHERE run_uuid = @ls_update-run_uuid
+              AND zidfs = 0.
+            IF sy-subrc = 0.
+              "ZPRIM
+              SELECT * FROM /eacm/prim_run
+              WHERE run_uuid = @ls_update-run_uuid
+              INTO TABLE @DATA(lt_prim_run).
+              DATA lt_zprim TYPE STANDARD TABLE OF /eacm/zprim.
+              lt_zprim = CORRESPONDING #( lt_prim_run ).
+              INSERT /eacm/zprim FROM TABLE @lt_zprim.
+            ENDIF.
           ENDLOOP.
 
 

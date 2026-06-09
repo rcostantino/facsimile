@@ -61,7 +61,7 @@ annotate entity /EACM/PRIM_C_RUN with
 
   //  //@UI.identification: [ { position: 10 } ]
   @UI.lineItem: [
-    { position: 10, type : #FOR_ACTION, dataAction: 'GoResult', label: 'Genera', requiresContext: true },
+    { position: 10, type : #FOR_ACTION, dataAction: 'onGenerate', label: 'Genera', requiresContext: true },
     { position: 11, type : #FOR_ACTION, dataAction: 'onSave', label: 'Salva', requiresContext: true }
   ]
   RunUuid;
@@ -127,7 +127,7 @@ annotate entity /EACM/PRIM_C_RUN with
   @UI.identification: [ { position: 120 } ]
   @UI.lineItem: [ { position: 120 } ]
   @Consumption.filter: {
-        mandatory: true,
+//        mandatory: true,
       selectionType: #SINGLE
   }
   @Consumption.valueHelpDefinition: [
@@ -144,7 +144,7 @@ annotate entity /EACM/PRIM_C_RUN with
   @UI.identification: [ { position: 130 } ]
   @UI.lineItem: [ { position: 130 } ]
   @Consumption.filter: {
-      mandatory: true,
+//      mandatory: true,
     selectionType: #SINGLE
   }
   @Consumption.valueHelpDefinition: [
@@ -201,5 +201,7 @@ annotate entity /EACM/PRIM_C_RUN with
   @UI.identification: [ { position: 190 } ]
   @UI.lineItem: [ { position: 190 } ]
   Ztotfs;
+  @UI.lineItem: [ { position: 200 } ]
+  Attachment;
 
 }

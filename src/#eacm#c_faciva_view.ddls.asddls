@@ -16,6 +16,7 @@ define view entity /EACM/C_FACIVA_VIEW as projection on /EACM/I_FACIVA_VIEW
     @Semantics.amount.currencyCode : 'Waerk'
     ImponibileVs,
     Waerk,
+    DescrIva,
     /* Associations */
     _Root: redirected to parent /EACM/C_ZPRIM_VIEW
 }

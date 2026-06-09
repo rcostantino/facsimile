@@ -2066,7 +2066,7 @@ CLASS /eacm/cl_facsimile IMPLEMENTATION.
   METHOD constructor.
 
     LOOP AT i_ranges INTO DATA(ls_range).
-    TRANSLATE ls_range-name TO UPPER CASE.
+      TRANSLATE ls_range-name TO UPPER CASE.
       CASE ls_range-name.
         WHEN 'ZAMCF'.
           gv_competence = ls_range-range[ 1 ]-low.
@@ -2222,11 +2222,26 @@ CLASS /eacm/cl_facsimile IMPLEMENTATION.
 
   METHOD get_naz_age.
     e_country = '0'.
-    SELECT SINGLE land1
-      FROM /eacm/lfa1
-      WHERE lifnr = @i_lifnr
-      INTO @DATA(v_land1).
-    IF sy-subrc = 0.
+*    SELECT SINGLE land1
+*      FROM /eacm/lfa1
+*      WHERE lifnr = @i_lifnr
+*      INTO @DATA(v_land1).
+    DATA v_land1 TYPE /eacm/zpr39-land1.
+    CLEAR v_land1.
+*    TRY.
+*        DATA(lo_api) = NEW /eacm/cl_api_business_partner( ).
+**        DATA(ls_bp) = lo_api->read_by_id( i_lifnr ).
+*        DATA(ls_address) = lo_api->read_with_addresses( i_lifnr ).
+*        v_land1 = ls_address-addresses[ 1 ]-country.
+*      CATCH /eacm/cx_api_error INTO DATA(lx).
+*        DATA(msg) = lx->get_text( ).
+*        RETURN.
+*    ENDTRY.
+    SELECT SINGLE FROM /eacm/bp_cache
+    FIELDS land1
+    WHERE business_partner = @i_lifnr
+      INTO @v_land1.
+    IF v_land1 IS NOT INITIAL.
       SELECT SINGLE znzag                                   "#EC WARNOK
         FROM /eacm/zpr39
         WHERE land1 = @v_land1
@@ -2252,11 +2267,26 @@ CLASS /eacm/cl_facsimile IMPLEMENTATION.
   METHOD get_naz_cli.
     e_country = '0'.
 
-    SELECT SINGLE land1
-      FROM /eacm/kna1
-    WHERE kunnr = @i_kunrg
-    INTO @DATA(v_land1).
-    IF sy-subrc = 0.
+    DATA v_land1 TYPE /eacm/zpr39-land1.
+    CLEAR v_land1.
+*    SELECT SINGLE land1
+*      FROM /eacm/kna1
+*    WHERE kunnr = @i_kunrg
+*    INTO @DATA(v_land1).
+*    TRY.
+*        DATA(lo_api) = NEW /eacm/cl_api_business_partner( ).
+**        DATA(ls_bp) = lo_api->read_by_id( i_lifnr ).
+*        DATA(ls_address) = lo_api->read_with_addresses( i_kunrg ).
+*        v_land1 = ls_address-addresses[ 1 ]-country.
+*      CATCH /eacm/cx_api_error INTO DATA(lx).
+*        DATA(msg) = lx->get_text( ).
+*        RETURN.
+*    ENDTRY.
+    SELECT SINGLE FROM /eacm/bp_cache
+    FIELDS land1
+    WHERE business_partner = @i_kunrg
+      INTO @v_land1.
+    IF v_land1 IS NOT INITIAL.
       SELECT SINGLE znzag                                   "#EC WARNOK
         FROM /eacm/zpr39
         WHERE land1 = @v_land1
@@ -2284,11 +2314,26 @@ CLASS /eacm/cl_facsimile IMPLEMENTATION.
 
   METHOD get_naz_we.
     e_country = '0'.
-    SELECT SINGLE land1
-      FROM /eacm/kna1
-    WHERE kunnr = @i_zdest
-    INTO @DATA(v_land1).
-    IF sy-subrc = 0.
+*    SELECT SINGLE land1
+*      FROM /eacm/kna1
+*    WHERE kunnr = @i_zdest
+*    INTO @DATA(v_land1).
+    DATA v_land1 TYPE /eacm/zpr39-land1.
+    CLEAR v_land1.
+*    TRY.
+*        DATA(lo_api) = NEW /eacm/cl_api_business_partner( ).
+**        DATA(ls_bp) = lo_api->read_by_id( i_lifnr ).
+*        DATA(ls_address) = lo_api->read_with_addresses( i_zdest ).
+*        v_land1 = ls_address-addresses[ 1 ]-country.
+*      CATCH /eacm/cx_api_error INTO DATA(lx).
+*        DATA(msg) = lx->get_text( ).
+*        RETURN.
+*    ENDTRY.
+    SELECT SINGLE FROM /eacm/bp_cache
+    FIELDS land1
+    WHERE business_partner = @i_zdest
+      INTO @v_land1.
+    IF v_land1 IS NOT INITIAL.
       SELECT SINGLE znzag                                   "#EC WARNOK
         FROM /eacm/zpr39
         WHERE land1 = @v_land1

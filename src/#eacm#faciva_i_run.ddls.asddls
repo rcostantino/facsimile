@@ -2,22 +2,26 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'CDS_I Generazione facsimile - FACIVA'
 @Metadata.ignorePropagatedAnnotations: true
-define view entity /EACM/FACIVA_I_RUN as select from /eacm/faciva_run
-association to parent /EACM/PRIM_I_RUN as _Root on $projection.RunUuid = _Root.RunUuid
+define view entity /EACM/FACIVA_I_RUN
+  as select from /eacm/faciva_run as faciva
+    inner join   /eacm/t_taxrate  as tax on  tax.bukrs = faciva.bukrs
+                                         and tax.mwskz = faciva.mwskz
+  association to parent /EACM/PRIM_I_RUN as _Root on $projection.RunUuid = _Root.RunUuid
 {
-    key run_uuid as RunUuid,
-    key bukrs as Bukrs,
-    key gjahr as Gjahr,
-    key mwskz as Mwskz,
-    key kalsm as Kalsm,
-    zidfs as Zidfs,
-    percentuale as Percentuale,
-    @Semantics.amount.currencyCode : 'Waerk'
-    imponibile as Imponibile,
-    @Semantics.amount.currencyCode : 'Waerk'
-    imposta as Imposta,
-    @Semantics.amount.currencyCode : 'Waerk'
-    imponibile_vs as ImponibileVs,
-    waerk as Waerk,
-    _Root
+  key faciva.run_uuid      as RunUuid,
+  key faciva.bukrs         as Bukrs,
+  key faciva.gjahr         as Gjahr,
+  key faciva.mwskz         as Mwskz,
+  key faciva.kalsm         as Kalsm,
+      faciva.zidfs         as Zidfs,
+      faciva.percentuale   as Percentuale,
+      @Semantics.amount.currencyCode : 'Waerk'
+      faciva.imponibile    as Imponibile,
+      @Semantics.amount.currencyCode : 'Waerk'
+      faciva.imposta       as Imposta,
+      @Semantics.amount.currencyCode : 'Waerk'
+      faciva.imponibile_vs as ImponibileVs,
+      faciva.waerk         as Waerk,
+      tax.text1            as DescrIva,
+      _Root
 }

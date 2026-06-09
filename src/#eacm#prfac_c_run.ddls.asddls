@@ -29,5 +29,7 @@ as projection on /EACM/PRFAC_I_RUN
     Zageffe,
     Kurrf,
     /* Associations */
+    @ObjectModel.sort.enabled: false
+    @ObjectModel.filter.enabled: false
     _Root: redirected to parent /EACM/PRIM_C_RUN
 }
