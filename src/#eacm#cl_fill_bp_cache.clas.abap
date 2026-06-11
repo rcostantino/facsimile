@@ -17,7 +17,7 @@ CLASS /eacm/cl_fill_bp_cache IMPLEMENTATION.
 
   METHOD if_apj_rt_run~execute.
 
-    SELECT FROM /eacm/bp_cache
+    SELECT FROM /eacm/bp_cache  "#EC CI_NOWHERE
     FIELDS *
     INTO TABLE @DATA(lt_bp_cache).
     LOOP AT lt_bp_cache INTO DATA(ls_bp_cache).

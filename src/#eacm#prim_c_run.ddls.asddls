@@ -62,5 +62,7 @@ define root view entity /EACM/PRIM_C_RUN
       _IVA       : redirected to composition child /EACM/FACIVA_C_RUN,
       @ObjectModel.filter.enabled: false
       _Positions : redirected to composition child /EACM/FACPOS_C_RUN,
+      @ObjectModel.filter.enabled: false
+      @ObjectModel.sort.enabled: false
       _Supplier
 }

@@ -16,8 +16,7 @@ authorization master ( instance )
   association _Enasarco { create; }
 
   action onSave result [1] $self;
-//  static action ( authorization : global ) onGenerate parameter /EACM/FACRUN_A_PARAM;
-static action ( authorization : global ) onGenerate deep parameter /EACM/FACRUN_A_PARAM;
+  static action ( authorization : global ) onGenerate deep parameter /EACM/FACRUN_A_PARAM;
 
 }
 

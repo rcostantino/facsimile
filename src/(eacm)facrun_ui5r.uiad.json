@@ -1,22 +1,22 @@
 {
   "formatVersion": "2",
   "header": {
-    "description": "{{appDescription}}",
+    "description": "An SAP Fiori application.",
     "originalLanguage": "en",
     "abapLanguageVersion": "cloudDevelopment"
   },
   "generalInformation": {
     "appType": "ui5",
     "catalogId": "SAP_TC_UI5_REPO_UIAD",
-    "targetMappingTitle": "Generazione facsimili"
+    "targetMappingTitle": "{{eacm.facrun-maintain.flpTitle}}"
   },
   "ui5AppDetails": {
     "appId": "eacm.facrun"
   },
   "navigation": {
     "targetMappingId": "/EACM/FACRUN_UI5R_TM",
-    "semanticObject": "zeacm_facrun",
-    "action": "manage",
+    "semanticObject": "eacm.facrun",
+    "action": "maintain",
     "desktop": true,
     "tablet": true,
     "phone": true
@@ -27,7 +27,7 @@
       "tileType": "static",
       "isDefault": true,
       "standard": {
-        "title": "Generazione facsimili"
+        "title": "{{eacm.facrun-maintain.flpTitle}}"
       }
     }
   ]
